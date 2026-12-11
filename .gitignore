@@ -1,0 +1,125 @@
+1. Archivos del proyecto (tp5-microservicio)
+Estos son los archivos que deben quedar en la raíz de tu carpeta del microservicio de catálogo, al mismo nivel que package.json: 
+•	app.js (conserva tu catálogo de libros del TP4 escuchando en el puerto 3000):
+JavaScript
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+// Base de datos simulada en memoria (TP4)
+const libros = [
+  { id: 1, titulo: 'Clean Code', stock: 4 },
+  { id: 2, titulo: 'El Principito', stock: 2 },
+  { id: 3, titulo: 'Arquitectura Limpia', stock: 0 }
+];
+
+app.get('/', (req, res) => {
+  res.json({ servicio: 'Microservicio de Catalogo', estado: 'ok' });
+});
+
+app.get('/api/libros', (req, res) => {
+  res.json(libros);
+});
+
+app.get('/api/libros/:id', (req, res) => {
+  const idBuscado = Number(req.params.id);
+  const libro = libros.find((item) => item.id === idBuscado);
+
+  if (!libro || libro.stock <= 0) {
+    return res.status(404).json({
+      error: 'Libro no encontrado o sin stock disponible'
+    });
+  }
+
+  return res.status(200).json(libro);
+});
+
+app.listen(PORT, () => {
+  console.log(`Microservicio de Catálogo escuchando en http://localhost:${PORT}`);
+});
+•	package.json:
+JSON
+{
+  "name": "tp5-microservicio",
+  "version": "1.0.0",
+  "description": "Microservicio de Catalogo del TP4 versionado y contenerizado con Docker para el TP5",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
+•	.gitignore (una sola línea para excluir node_modules/):
+Plaintext
+node_modules/
+•	.dockerignore (para excluir archivos innecesarios al construir la imagen):
+Plaintext
+node_modules
+npm-debug.log
+.git
+.gitignore
+•	Dockerfile (en la raíz del proyecto, al mismo nivel que package.json):
+Dockerfile
+# Imagen base liviana con Node.js 20
+FROM node:20-alpine
+
+# Carpeta de trabajo dentro del contenedor
+WORKDIR /app
+
+# Primero los manifiestos: si no cambian, Docker reutiliza la cache
+COPY package*.json ./
+
+# Solo dependencias de produccion
+RUN npm install --omit=dev
+
+# Ahora si, el resto del codigo
+COPY . .
+
+# Puerto que usa el microservicio
+EXPOSE 3000
+
+# Comando de arranque
+CMD ["node", "app.js"]
+```[cite: 1, 2]
+
+---
+
+### 2. Consigna 1: Preparar Git y hacer el primer push
+
+Tu repositorio público `[https://github.com/josefinavillagra84-sketch/tp5-microservicio](https://github.com/josefinavillagra84-sketch/tp5-microservicio)` ya está creado y vacío, tal como pide la consigna[cite: 1].
+
+1. Colocá `app.js`, `package.json` y `.gitignore` en la carpeta del microservicio.
+2. Abrí la terminal dentro de esa carpeta y ejecutá `npm install` para instalar las dependencias.
+3. Ejecutá los comandos de Git en orden:
+
+```bash
+git init
+git add .
+git commit -m "Mi primer microservicio"
+git branch -M main
+git remote add origin https://github.com/josefinavillagra84-sketch/tp5-microservicio.git
+git push -u origin main
+Si Git te solicita credenciales, ingresá tu usuario y un token de acceso personal de GitHub. 
+3. Consignas 2 y 3: Agregar Dockerfile y hacer el segundo push
+1.	Guardá el archivo Dockerfile (y .dockerignore) en la raíz de la carpeta, junto a app.js y package.json. 
+2.	Volvé a la terminal dentro de la carpeta del proyecto y ejecutá el segundo ciclo de guardado:
+Bash
+git add Dockerfile .dockerignore
+git commit -m "Agregado Dockerfile para contenerizar la app"
+git push
+(Opcional: si tenés Docker Desktop instalado y encendido, podés probar la imagen con docker build -t mi-catalogo . y correrla con docker run -p 3000:3000 mi-catalogo.) 
+4. Verificación y archivo .txt para la entrega
+Antes de subir tu entrega a la plataforma, revisá estos puntos: 
+•	Visibilidad: el repositorio [https://github.com/josefinavillagra84-sketch/tp5-microservicio](https://github.com/josefinavillagra84-sketch/tp5-microservicio) existe y es público.
+•	Historial y archivos: aparecen los dos commits y se ven app.js, package.json, .gitignore y Dockerfile en la raíz.
+•	Carpeta ignorada: node_modules no figura subida en GitHub gracias a .gitignore.
+•	Archivo de entrega: creá un archivo de texto llamado tp5-entrega.txt que contenga únicamente la URL del repositorio público:
+Plaintext
+https://github.com/josefinavillagra84-sketch/tp5-microservicio
+```[cite: 1, 2]
+node_modules/
+.env
